@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Secreto del Scriptorium: Escape Room Musical</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Definición de la nueva paleta */
+        :root {
+            --color-dark-blue: #3C467B;
+            --color-indigo: #50589C;
+            --color-lavender: #636CCB;
+            --color-bright-blue: #6E8CFB;
+            --color-parchment: #fff9e6;
+            --color-parchment-border: #6b4617;
+        }
+
+        /* Estilo general para el tema del scriptorium */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-dark-blue); /* Fondo oscuro principal */
+        }
+        .parchment {
+            background-color: var(--color-parchment); /* Tono de papel antiguo/pergamino */
+            color: #333;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.5);
+            border: 3px solid var(--color-parchment-border);
+        }
+        .main-title {
+            font-family: 'Merriweather', serif;
+            color: #ffc107; /* Mantenemos un acento dorado para el título */
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
+        }
+        /* Estilo para los inputs de dígitos */
+        .digit-input {
+            width: 3.5rem;
+            height: 3.5rem;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+        /* Estilo para mensajes emergentes (modal) */
+        #message-modal {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .locked-puzzle {
+            filter: blur(2px);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        /* Estilo para el certificado */
+        .certificate {
+            background-image: url('https://placehold.co/600x400/fff9e6/6b4617?text=Diploma'); /* Placeholder de pergamino/diploma */
+            background-size: cover;
+            border: 5px double var(--color-parchment-border);
+            padding: 40px;
+            text-align: center;
+            font-family: 'Merriweather', serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 flex flex-col items-center">
+
+    <header class="text-center mb-8">
+        <h1 class="main-title text-3xl sm:text-4xl font-bold mb-2">EL SECRETO DEL SCRIPTORIUM</h1>
+        <p class="text-gray-200 text-lg">Un Escape Room Musical - Edad Media (8º Grado)</p>
+        <p id="timer" class="text-2xl font-bold text-red-400 mt-2">Tiempo: 30:00</p>
+    </header>
+
+    <main class="w-full max-w-4xl space-y-8">
+        <!-- Tarjeta de Misión Inicial -->
+        <div id="mission-card" class="parchment p-6 sm:p-8 rounded-lg">
+            <h2 class="text-2xl font-bold mb-4 border-b pb-2 border-amber-800">📜 El Decreto del Abad</h2>
+            <p class="mb-4">"Jóvenes novicios, habéis sido encerrados en el *scriptorium* para probar vuestra valía. Las puertas se han sellado con antiguos enigmas musicales. Tenéis **30 minutos** para descifrar los secretos de nuestros antepasados y encontrar la 'Llave Maestra' que os concederá la libertad. ¡El primer equipo que lo consiga será nombrado 'Coro Maestro'!"</p>
+            <p class="font-semibold">Debéis resolver los 3 puzzles para obtener la combinación de 4 dígitos (8-3-1-2).</p>
+            <button onclick="startGame()" style="background-color: #636CCB; color: white;" class="mt-4 w-full hover:bg-opacity-80 font-bold py-3 rounded-md transition duration-300">
+                INICIAR JUEGO
+            </button>
+        </div>
+
+        <!-- Contenedor de Puzzles -->
+        <div id="puzzles-container" class="space-y-6 hidden">
+
+            <!-- Puzzle 1: El Secreto del Coro (NEUMA) -->
+            <div id="puzzle1" class="parchment p-6 rounded-lg">
+                <h3 class="text-xl font-bold mb-3">1. El Secreto del Coro (Monodia y Notación)</h3>
+                <p class="mb-4 text-sm sm:text-base">En la penumbra de la capilla, resuena una sola voz, cantando en latín y con ritmo libre. Es el **Canto Gregoriano**. Para ayudar a la memoria, los monjes crearon un sistema de signos sobre el texto.</p>
+                <label for="p1-input" class="block font-semibold mb-2">Pregunta: ¿Cómo se llamaba esta primera forma de notación musical, precursora de nuestras notas?</label>
+                <div class="flex flex-col sm:flex-row gap-4 items-center">
+                    <input type="text" id="p1-input" maxlength="5" placeholder="Palabra de 5 letras" class="p-3 border-2 border-amber-700 rounded-md w-full sm:w-48 uppercase tracking-widest font-mono">
+                    <button onclick="checkPuzzle1()" style="background-color: #50589C; color: white;" class="hover:bg-opacity-80 font-bold py-2 px-4 rounded-md transition duration-300 w-full sm:w-auto">
+                        COMPROBAR
+                    </button>
+                </div>
+                <p id="p1-status" class="mt-3 font-semibold"></p>
+            </div>
+
+            <!-- Puzzle 2: La Clave de Guido (8 y 3) -->
+            <div id="puzzle2" class="parchment p-6 rounded-lg locked-puzzle">
+                <h3 class="text-xl font-bold mb-3">2. La Clave de Guido (Tetragrama y Solfeo)</h3>
+                <p class="mb-4 text-sm sm:text-base">Un monje llamado **Guido de Arezzo** dio nombre a las notas (**UT-RE-MI-FA-SOL-LA**). El primer puzzle te dio la palabra clave: **NEUMA**. Usando tus naipes de solfeo, resuelve:</p>
+                <div class="mb-4">
+                    <p class="font-semibold text-sm sm:text-base">Acertijo: Buscad las dos notas que cumplen:</p>
+                    <ul class="list-disc list-inside ml-4 mt-1 text-sm sm:text-base">
+                        <li>1. La nota que evoca la **luz** y la energía del día. (Su naipe lleva el número secreto en el reverso).</li>
+                        <li>2. La nota que coincide con la **tercera vocal** del alfabeto español. (Su naipe lleva el segundo número secreto en el reverso).</li>
+                    </ul>
+                </div>
+
+                <label class="block font-semibold mb-2">Introduce los dos números secretos en orden:</label>
+                <div class="flex gap-2">
+                    <input type="number" id="p2-d1" min="0" max="9" class="digit-input border-2 border-amber-700 rounded-md">
+                    <input type="number" id="p2-d2" min="0" max="9" class="digit-input border-2 border-amber-700 rounded-md">
+                    <button onclick="checkPuzzle2()" style="background-color: #50589C; color: white;" class="hover:bg-opacity-80 font-bold py-2 px-4 rounded-md transition duration-300 ml-4">
+                        COMPROBAR (Dígitos 1 y 2)
+                    </button>
+                </div>
+                <p id="p2-status" class="mt-3 font-semibold"></p>
+            </div>
+
+            <!-- Puzzle 3: El Enigma del Trovador (1 y 2) -->
+            <div id="puzzle3" class="parchment p-6 rounded-lg locked-puzzle">
+                <h3 class="text-xl font-bold mb-3">3. El Enigma del Trovador (Música Profana)</h3>
+                <p class="mb-4 text-sm sm:text-base">Lejos del monasterio, un **trovador** canta sus versos de amor con instrumentos (como el laúd). Usad vuestra baraja de cartas para encontrar los dos últimos números de la llave:</p>
+                <div class="mb-4">
+                    <ul class="list-disc list-inside ml-4 mt-1 text-sm sm:text-base">
+                        <li>1. El tercer número es el valor (As=1) de la carta más poderosa de la corte más oscura (**Picas** ♠️).</li>
+                        <li>2. El cuarto número es el valor de la carta que representa el **amor** (**Corazones** ♥️) y que viene inmediatamente **después del As**.</li>
+                    </ul>
+                </div>
+                <label class="block font-semibold mb-2">Introduce los dos números restantes en orden:</label>
+                <div class="flex gap-2">
+                    <input type="number" id="p3-d1" min="0" max="9" class="digit-input border-2 border-amber-700 rounded-md">
+                    <input type="number" id="p3-d2" min="0" max="9" class="digit-input border-2 border-amber-700 rounded-md">
+                    <button onclick="checkPuzzle3()" style="background-color: #50589C; color: white;" class="hover:bg-opacity-80 font-bold py-2 px-4 rounded-md transition duration-300 ml-4">
+                        COMPROBAR (Dígitos 3 y 4)
+                    </button>
+                </div>
+                <p id="p3-status" class="mt-3 font-semibold"></p>
+            </div>
+
+            <!-- Puzzle Final: La Llave Maestra (8312) -->
+            <div id="final-puzzle" class="parchment p-6 rounded-lg locked-puzzle">
+                <h3 class="text-xl font-bold mb-3" style="color: #3C467B;">🔓 LA LLAVE MAESTRA (¡El Escape!)</h3>
+                <p class="mb-4 text-sm sm:text-base">Reúne los cuatro dígitos que has descubierto en orden para forjar la Llave Maestra y ganar tu libertad:</p>
+
+                <label class="block font-semibold mb-2">COMBINACIÓN FINAL:</label>
+                <div class="flex gap-2 justify-center mb-6">
+                    <input type="number" id="f-d1" min="0" max="9" class="digit-input border-4 border-gray-400 rounded-md font-bold">
+                    <input type="number" id="f-d2" min="0" max="9" class="digit-input border-4 border-gray-400 rounded-md font-bold">
+                    <input type="number" id="f-d3" min="0" max="9" class="digit-input border-4 border-gray-400 rounded-md font-bold">
+                    <input type="number" id="f-d4" min="0" max="9" class="digit-input border-4 border-gray-400 rounded-md font-bold">
+                </div>
+
+                <button onclick="checkFinalCode()" style="background-color: #6E8CFB; color: white;" class="w-full hover:bg-opacity-80 font-bold py-3 rounded-md transition duration-300">
+                    ABRIR EL SCRIPTORIUM
+                </button>
+                <p id="f-status" class="mt-3 font-semibold text-center"></p>
+            </div>
+
+        </div>
+
+        <!-- RECOMPENSA FINAL: Certificado -->
+        <div id="reward-section" class="hidden">
+            <div class="parchment p-8 rounded-lg certificate">
+                <p class="text-lg text-amber-900 mb-4">El Abad os saluda...</p>
+                <h2 class="text-4xl font-bold text-amber-900 mb-6">CERTIFICADO DE CORO MAESTRO</h2>
+                <p class="text-2xl mb-2 text-amber-800">Se otorga a los valientes novicios del Equipo:</p>
+                <!-- Aquí el profesor puede poner el nombre del equipo, o se puede dejar en blanco para que lo rellenen al imprimir -->
+                <p class="text-3xl font-extrabold mb-8 underline text-black">[NOMBRE DEL EQUIPO GANADOR]</p>
+                <p class="text-xl text-amber-900">Por haber descifrado con éxito los arcanos musicales de la Edad Media, demostrando maestría en:</p>
+                <ul class="list-disc list-inside mx-auto w-fit mt-4 text-left text-lg text-amber-800">
+                    <li>El Canto Gregoriano y los Neumas.</li>
+                    <li>El sistema de Notación de Guido de Arezzo.</li>
+                    <li>La Música Profana de los Trovadores.</li>
+                </ul>
+                <p class="mt-6 text-sm text-amber-900 italic">Fecha de la Liberación del Scriptorium: <span id="reward-date"></span></p>
+            </div>
+            <button onclick="window.print()" class="mt-4 w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-md transition duration-300">
+                IMPRIMIR CERTIFICADO
+            </button>
+        </div>
+    </main>
+
+    <!-- Modal de Mensajes (Reemplaza a alert()) -->
+    <div id="message-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden items-center justify-center p-4">
+        <div class="parchment p-8 rounded-lg max-w-sm w-full text-center">
+            <h4 id="modal-title" class="text-2xl font-bold mb-3 text-red-700"></h4>
+            <p id="modal-content" class="mb-6"></p>
+            <button onclick="closeModal()" class="bg-gray-700 hover:bg-gray-800 text-white font-bold py-2 px-4 rounded-md">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Variables de estado del juego
+        let gameActive = false;
+        let timerInterval;
+        let timeRemaining = 30 * 60; // 30 minutos en segundos
+
+        // Estado de los puzzles
+        let p1Solved = false;
+        let p2Solved = false;
+        let p3Solved = false;
+        
+        // Pista visual para los dígitos
+        const finalInputs = [
+            document.getElementById('f-d1'),
+            document.getElementById('f-d2'),
+            document.getElementById('f-d3'),
+            document.getElementById('f-d4')
+        ];
+
+        // ----------------------------------------------------
+        // LÓGICA DEL JUEGO
+        // ----------------------------------------------------
+
+        /**
+         * Muestra un mensaje modal personalizado.
+         * @param {string} title - El título del mensaje.
+         * @param {string} content - El cuerpo del mensaje.
+         * @param {string} type - 'success' o 'error' para colores.
+         */
+        function showModal(title, content, type = 'info') {
+            const modal = document.getElementById('message-modal');
+            const modalTitle = document.getElementById('modal-title');
+            
+            modalTitle.textContent = title;
+            document.getElementById('modal-content').innerHTML = content;
+            
+            modalTitle.className = 'text-2xl font-bold mb-3';
+            if (type === 'success') {
+                modalTitle.classList.add('text-green-700');
+            } else if (type === 'error') {
+                modalTitle.classList.add('text-red-700');
+            } else {
+                modalTitle.classList.add('text-blue-700');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('message-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * Inicializa el juego y el temporizador.
+         */
+        function startGame() {
+            document.getElementById('mission-card').classList.add('hidden');
+            document.getElementById('puzzles-container').classList.remove('hidden');
+            gameActive = true;
+            
+            // Habilitar el primer puzzle y desbloquear su visual
+            document.getElementById('puzzle1').classList.remove('locked-puzzle');
+
+            // Iniciar el temporizador
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        /**
+         * Actualiza el contador de tiempo.
+         */
+        function updateTimer() {
+            if (!gameActive) {
+                clearInterval(timerInterval);
+                return;
+            }
+
+            timeRemaining--;
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            
+            document.getElementById('timer').textContent = `Tiempo: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                gameActive = false;
+                showModal("¡Tiempo Agotado!", "El *scriptorium* permanece sellado. El Abad ha decidido que necesitáis más práctica.", 'error');
+                // Bloquear todos los botones si el tiempo termina
+                document.querySelectorAll('button').forEach(btn => btn.disabled = true);
+            }
+        }
+        
+        /**
+         * Desbloquea el siguiente puzzle y actualiza la pista visual del código.
+         * @param {number} puzzleNum - El número del puzzle resuelto (1, 2 o 3).
+         * @param {string} digits - Los dígitos resueltos (ej: '83', '12').
+         */
+        function unlockNextPuzzle(puzzleNum, digits) {
+            const statusElement = document.getElementById(`p${puzzleNum}-status`);
+            statusElement.textContent = `¡CORRECTO! Has encontrado los dígitos: ${digits}.`;
+            statusElement.classList.remove('text-red-600');
+            statusElement.classList.add('text-green-700');
+            
+            showModal("¡Acertijo Resuelto!", `El Puzzle ${puzzleNum} ha sido resuelto. ¡Continúa con el siguiente enigma!`, 'success');
+            
+            // Deshabilitar el input y botón del puzzle resuelto
+            const puzzleElement = document.getElementById(`puzzle${puzzleNum}`);
+            if (puzzleElement) {
+                const inputs = puzzleElement.querySelectorAll('input');
+                inputs.forEach(input => input.disabled = true);
+                const button = puzzleElement.querySelector('button');
+                if (button) button.disabled = true;
+            }
+
+
+            let nextPuzzleId;
+            if (puzzleNum === 1) {
+                p1Solved = true;
+                nextPuzzleId = 'puzzle2';
+                // El puzzle 1 no da dígitos directos
+            } else if (puzzleNum === 2) {
+                p2Solved = true;
+                nextPuzzleId = 'puzzle3';
+                // Actualizar la pista visual del código final (Dígitos 1 y 2)
+                finalInputs[0].value = digits[0];
+                finalInputs[1].value = digits[1];
+                finalInputs[0].classList.add('border-green-500');
+                finalInputs[1].classList.add('border-green-500');
+
+            } else if (puzzleNum === 3) {
+                p3Solved = true;
+                nextPuzzleId = 'final-puzzle';
+                // Actualizar la pista visual del código final (Dígitos 3 y 4)
+                finalInputs[2].value = digits[0];
+                finalInputs[3].value = digits[1];
+                finalInputs[2].classList.add('border-green-500');
+                finalInputs[3].classList.add('border-green-500');
+            }
+
+            if (nextPuzzleId) {
+                const nextPuzzle = document.getElementById(nextPuzzleId);
+                if (nextPuzzle) {
+                    nextPuzzle.classList.remove('locked-puzzle');
+                }
+            }
+        }
+
+        /**
+         * Comprueba la respuesta del Puzzle 1 (NEUMA).
+         */
+        function checkPuzzle1() {
+            if (p1Solved) return;
+            const input = document.getElementById('p1-input').value.toUpperCase().trim();
+            const statusElement = document.getElementById('p1-status');
+
+            if (input === 'NEUMA') {
+                unlockNextPuzzle(1, 'NEUMA');
+            } else {
+                statusElement.textContent = 'INCORRECTO. Es una palabra de 5 letras que da nombre a la notación primitiva.';
+                statusElement.classList.add('text-red-600');
+            }
+        }
+
+        /**
+         * Comprueba la respuesta del Puzzle 2 (83).
+         */
+        function checkPuzzle2() {
+            if (p2Solved || !p1Solved) return;
+            
+            const d1 = document.getElementById('p2-d1').value;
+            const d2 = document.getElementById('p2-d2').value;
+            const statusElement = document.getElementById('p2-status');
+
+            if (d1 === '8' && d2 === '3') {
+                unlockNextPuzzle(2, '83');
+            } else {
+                statusElement.textContent = 'INCORRECTO. Revisa la pista: la luz del día es SOL (8) y la tercera vocal es MI (3).';
+                statusElement.classList.add('text-red-600');
+            }
+        }
+
+        /**
+         * Comprueba la respuesta del Puzzle 3 (12).
+         */
+        function checkPuzzle3() {
+            if (p3Solved || !p2Solved) return;
+
+            const d1 = document.getElementById('p3-d1').value;
+            const d2 = document.getElementById('p3-d2').value;
+            const statusElement = document.getElementById('p3-status');
+
+            if (d1 === '1' && d2 === '2') {
+                unlockNextPuzzle(3, '12');
+            } else {
+                statusElement.textContent = 'INCORRECTO. Revisa la baraja: As de Picas es 1. El 2 de Corazones es el siguiente.';
+                statusElement.classList.add('text-red-600');
+            }
+        }
+
+        /**
+         * Comprueba el código final (8312).
+         */
+        function checkFinalCode() {
+            if (!p3Solved) {
+                document.getElementById('f-status').textContent = 'Error: Debes resolver todos los puzzles primero.';
+                document.getElementById('f-status').classList.add('text-red-600');
+                return;
+            }
+
+            const code = finalInputs.map(input => input.value).join('');
+            const statusElement = document.getElementById('f-status');
+
+            if (code === '8312') {
+                clearInterval(timerInterval);
+                gameActive = false;
+                
+                // Mostrar el modal de éxito (breve)
+                showModal("🏆 ¡CORO MAESTRO! ¡ESCAPE EXITOSO! 🏆", 
+                         "¡Habéis forjado la Llave Maestra (8312) y escapado! Reclamad vuestro certificado.", 
+                         'success');
+
+                // Ocultar los puzzles y mostrar la sección de recompensa
+                document.getElementById('puzzles-container').classList.add('hidden');
+                document.getElementById('reward-section').classList.remove('hidden');
+                
+                // Poner la fecha actual en el certificado
+                document.getElementById('reward-date').textContent = new Date().toLocaleDateString('es-ES');
+
+            } else {
+                statusElement.textContent = 'CÓDIGO INCORRECTO. Vuelve a revisar la secuencia de dígitos.';
+                statusElement.classList.add('text-red-600');
+                // Sacudir los inputs de error visualmente (opcional, pero mejora el UX)
+                finalInputs.forEach(input => {
+                    input.classList.add('animate-pulse', 'border-red-500');
+                    setTimeout(() => {
+                        input.classList.remove('animate-pulse', 'border-red-500');
+                    }, 500);
+                });
+            }
+        }
+    </script>
+
+</body>
+</html>
